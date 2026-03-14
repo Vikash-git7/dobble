@@ -1,0 +1,124 @@
+<!-- HOME SCREEN -->
+<div class="lobby-container" *ngIf="game.gameState() === 'home'">
+  <div class="logo-section">
+    <div class="logo-icon">🎴</div>
+    <h1 class="game-title">DOBBLE</h1>
+    <p class="game-subtitle">Online</p>
+    <p class="game-tagline">Find the match. Be the fastest.</p>
+  </div>
+
+  <!-- Main Buttons -->
+  <div class="main-buttons" *ngIf="!showCreateForm && !showJoinForm">
+    <button class="btn btn-primary" (click)="showCreate()">
+      <span class="btn-icon">🎮</span>
+      Create Game
+    </button>
+    <button class="btn btn-secondary" (click)="showJoin()">
+      <span class="btn-icon">🔗</span>
+      Join Game
+    </button>
+  </div>
+
+  <!-- Create Game Form -->
+  <div class="form-card" *ngIf="showCreateForm">
+    <h2>Create New Game</h2>
+    <div class="input-group">
+      <label>Your Name</label>
+      <input
+        type="text"
+        [(ngModel)]="playerName"
+        placeholder="Enter your name"
+        maxlength="15"
+        (keyup.enter)="createRoom()"
+        autofocus
+      />
+    </div>
+    <div class="form-buttons">
+      <button class="btn btn-ghost" (click)="goBack()">Back</button>
+      <button class="btn btn-primary" (click)="createRoom()" [disabled]="!playerName.trim()">
+        Create Room
+      </button>
+    </div>
+  </div>
+
+  <!-- Join Game Form -->
+  <div class="form-card" *ngIf="showJoinForm">
+    <h2>Join Game</h2>
+    <div class="input-group">
+      <label>Your Name</label>
+      <input
+        type="text"
+        [(ngModel)]="playerName"
+        placeholder="Enter your name"
+        maxlength="15"
+        autofocus
+      />
+    </div>
+    <div class="input-group">
+      <label>Room Code</label>
+      <input
+        type="text"
+        [(ngModel)]="roomCodeInput"
+        placeholder="e.g. AB3K"
+        maxlength="4"
+        class="room-code-input"
+        (keyup.enter)="joinRoom()"
+      />
+    </div>
+    <div class="form-buttons">
+      <button class="btn btn-ghost" (click)="goBack()">Back</button>
+      <button class="btn btn-primary" (click)="joinRoom()" [disabled]="!playerName.trim() || !roomCodeInput.trim()">
+        Join Room
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- LOBBY / WAITING ROOM -->
+<div class="lobby-container" *ngIf="game.gameState() === 'lobby'">
+  <div class="lobby-header">
+    <h2>Game Lobby</h2>
+    <div class="room-code-display" (click)="copyRoomCode()">
+      <span class="room-label">ROOM CODE</span>
+      <span class="room-code">{{ game.roomCode() }}</span>
+      <span class="copy-hint">{{ copied ? '✅ Copied!' : '📋 Click to copy' }}</span>
+    </div>
+  </div>
+
+  <div class="players-section">
+    <h3>Players ({{ game.players().length }}/8)</h3>
+    <div class="players-grid">
+      <div class="player-card" *ngFor="let player of game.players()" [style.border-color]="player.color">
+        <div class="player-avatar" [style.background]="player.color">
+          {{ player.name.charAt(0).toUpperCase() }}
+        </div>
+        <div class="player-info">
+          <span class="player-name">{{ player.name }}</span>
+          <span class="player-badge" *ngIf="player.isHost">👑 Host</span>
+        </div>
+      </div>
+      <!-- Empty slots -->
+      <div class="player-card empty" *ngFor="let _ of [].constructor(8 - game.players().length)">
+        <div class="player-avatar empty-avatar">?</div>
+        <div class="player-info">
+          <span class="player-name">Waiting...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lobby-actions">
+    <button
+      class="btn btn-primary btn-large"
+      *ngIf="game.isHost()"
+      (click)="startGame()"
+      [disabled]="game.players().length < 2"
+    >
+      🚀 Start Game
+      <span class="min-players" *ngIf="game.players().length < 2">(Need 2+ players)</span>
+    </button>
+    <p class="waiting-text" *ngIf="!game.isHost()">
+      ⏳ Waiting for host to start the game...
+    </p>
+  </div>
+</div>

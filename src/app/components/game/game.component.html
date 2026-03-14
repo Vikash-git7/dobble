@@ -1,0 +1,109 @@
+<!-- COUNTDOWN OVERLAY -->
+<div class="countdown-overlay" *ngIf="game.gameState() === 'countdown'">
+  <div class="countdown-content">
+    <h2>Get Ready!</h2>
+    <div class="countdown-number" [attr.data-number]="game.countdown()">
+      {{ game.countdown() }}
+    </div>
+    <p>Find the matching symbol between cards!</p>
+  </div>
+</div>
+
+<!-- GAME BOARD -->
+<div class="game-container" *ngIf="game.gameState() === 'playing'">
+  <!-- Scoreboard -->
+  <aside class="scoreboard">
+    <h3>🏆 Scores</h3>
+    <div class="score-list">
+      <div
+        class="score-item"
+        *ngFor="let player of game.players(); let i = index"
+        [class.is-you]="player.isYou"
+        [style.border-left-color]="player.color"
+      >
+        <span class="score-rank">{{ i + 1 }}</span>
+        <div class="score-avatar" [style.background]="player.color">
+          {{ player.name.charAt(0).toUpperCase() }}
+        </div>
+        <span class="score-name">{{ player.name }}</span>
+        <span class="score-value">{{ player.score }}</span>
+      </div>
+    </div>
+    <div class="cards-remaining">
+      <span class="remaining-label">Cards Left</span>
+      <span class="remaining-value">{{ game.cardsRemaining() }}</span>
+    </div>
+  </aside>
+
+  <!-- Game Area -->
+  <main class="game-area" [class.wrong-flash]="game.wrongMatch()" [class.correct-flash]="game.correctMatch()">
+    <!-- Match Feedback Toast -->
+    <div class="match-toast" *ngIf="matchFeedback" [style.border-color]="matchFeedback.color">
+      <span class="match-emoji">{{ matchFeedback.emoji }}</span>
+      <span class="match-text">
+        <strong [style.color]="matchFeedback.color">{{ matchFeedback.name }}</strong> found the match!
+      </span>
+    </div>
+
+    <div class="cards-display">
+      <!-- Central Card -->
+      <app-card
+        [card]="game.centralCard()"
+        [label]="'Central Pile'"
+        [highlighted]="true"
+      ></app-card>
+
+      <!-- VS Divider -->
+      <div class="vs-divider">
+        <span class="vs-text">MATCH</span>
+        <div class="vs-arrow">↕</div>
+      </div>
+
+      <!-- Player's Card -->
+      <app-card
+        [card]="game.myCard()"
+        [label]="'Your Card'"
+        [clickable]="true"
+        (symbolClicked)="onSymbolSelected($event)"
+      ></app-card>
+    </div>
+  </main>
+</div>
+
+<!-- GAME OVER SCREEN -->
+<div class="game-over-overlay" *ngIf="game.gameState() === 'finished'">
+  <div class="game-over-content">
+    <div class="trophy">🏆</div>
+    <h2>Game Over!</h2>
+
+    <div class="winner-section" *ngIf="game.winner()">
+      <div class="winner-name" [style.color]="game.winner()!.color">
+        {{ game.winner()!.name }}
+      </div>
+      <div class="winner-label">WINS WITH {{ game.winner()!.score }} POINTS!</div>
+    </div>
+
+    <div class="final-scores">
+      <div
+        class="final-score-item"
+        *ngFor="let score of game.scores()"
+        [class.is-winner]="score.isWinner"
+      >
+        <span class="final-rank">
+          {{ score.rank === 1 ? '🥇' : score.rank === 2 ? '🥈' : score.rank === 3 ? '🥉' : '#' + score.rank }}
+        </span>
+        <span class="final-name" [style.color]="score.color">{{ score.name }}</span>
+        <span class="final-points">{{ score.score }} pts</span>
+      </div>
+    </div>
+
+    <div class="game-over-actions">
+      <button class="btn btn-primary" (click)="playAgain()" *ngIf="game.isHost()">
+        🔄 Play Again
+      </button>
+      <button class="btn btn-secondary" (click)="backToLobby()">
+        🏠 Back to Home
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+<div class="card-wrapper" [class.clickable]="clickable" [class.highlighted]="highlighted">
+  <span class="card-label" *ngIf="label">{{ label }}</span>
+  <div class="card-circle" *ngIf="card">
+    <div
+      class="symbol"
+      *ngFor="let symbol of card.symbols; let i = index"
+      [ngStyle]="getSymbolStyle(symbol, i)"
+      [class.clickable]="clickable"
+      (click)="onSymbolClick(symbol.id)"
+      [title]="symbol.emoji"
+    >
+      {{ symbol.emoji }}
+    </div>
+  </div>
+  <div class="card-circle empty-card" *ngIf="!card">
+    <span class="empty-text">🃏</span>
+  </div>
+</div>
